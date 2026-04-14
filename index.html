@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WP Metro Mobile - Full Apps</title>
+    <style>
+        :root {
+            --accent: #0078d7;
+            --bg: #000000;
+            --tile-text: #ffffff;
+            --att-blue: #00a8e0;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', 'Helvetica Neue', sans-serif; }
+
+        body { background: #222; display: flex; justify-content: center; align-items: center; height: 100vh; overflow: hidden; }
+
+        /* Phone Frame */
+        #phone {
+            width: 360px; height: 740px; background: var(--bg);
+            border: 12px solid #1a1a1a; border-radius: 40px;
+            position: relative; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+        }
+
+        /* --- Screens --- */
+        .screen { position: absolute; inset: 0; transition: transform 0.4s ease; z-index: 10; background: black; }
+        
+        /* Boot & Lock */
+        #boot-screen { z-index: 100; display: flex; flex-direction: column; justify-content: center; align-items: center; animation: fadeOut 1s forwards 3s; }
+        #lock-screen { z-index: 90; background: url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=400&q=80') center/cover; padding: 40px 30px; color: white; cursor: pointer; }
+        #lock-screen.unlocked { transform: translateY(-100%); }
+
+        /* Home Screen */
+        #home-screen { padding: 60px 15px 100px 15px; overflow-y: auto; scrollbar-width: none; }
+        .tile-grid { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 75px; gap: 8px; }
+
+        /* Tile UI */
+        .tile { background: var(--accent); color: white; padding: 10px; position: relative; cursor: pointer; transition: transform 0.1s; overflow: hidden; }
+        .tile:active { transform: scale(0.92); }
+        .tile-large { grid-column: span 4; grid-row: span 2; }
+        .tile-medium { grid-column: span 2; grid-row: span 2; }
+        .tile-small { grid-column: span 1; grid-row: span 1; }
+        .tile-label { position: absolute; bottom: 5px; left: 8px; font-size: 11px; font-weight: 600; text-transform: lowercase; }
+
+        /* App Window Overlay */
+        #app-overlay { z-index: 80; transform: scale(1.2); opacity: 0; pointer-events: none; padding: 40px 20px; transition: all 0.3s cubic-bezier(0.1, 0.7, 0.1, 1); color: white; }
+        #app-overlay.active { transform: scale(1); opacity: 1; pointer-events: all; }
+        .app-header { font-size: 40px; font-weight: 100; margin-bottom: 30px; text-transform: lowercase; }
+
+        /* Specific App Styles */
+        .msg-bubble { background: #333; padding: 10px; border-radius: 10px; margin-bottom: 10px; font-size: 14px; width: fit-content; }
+        .setting-item { padding: 15px 0; border-bottom: 1px solid #333; display: flex; justify-content: space-between; }
+        .error-box { color: #ff4b4b; border: 2px solid #ff4b4b; padding: 20px; margin-top: 50px; text-align: center; }
+
+        /* Navigation Bar */
+        #nav-bar { position: absolute; bottom: 0; width: 100%; height: 50px; background: black; display: flex; justify-content: space-around; align-items: center; z-index: 85; }
+        .nav-btn { color: white; font-size: 20px; cursor: pointer; opacity: 0.7; }
+
+        /* Animations */
+        @keyframes fadeOut { to { opacity: 0; visibility: hidden; } }
+    </style>
+</head>
+<body>
+
+<div id="phone">
+    <div id="boot-screen">
+        <div style="width: 40px; height: 40px; border: 4px solid #333; border-left-color: var(--accent); border-radius: 50%; animation: spin 1s linear infinite;"></div>
+        <p style="color: white; margin-top: 20px; font-weight: 200; letter-spacing: 5px;">WINDOWS</p>
+    </div>
+
+    <div id="lock-screen" onclick="unlock()">
+        <div style="font-size: 72px; font-weight: 100; margin-top: 20px;" id="clock">12:00</div>
+        <div style="font-size: 18px; font-weight: 300;" id="date">Tuesday, April 14</div>
+    </div>
+
+    <div id="home-screen" class="screen">
+        <div class="tile-grid">
+            <div class="tile tile-large" onclick="openApp('photos')" style="background: #a441ff;">
+                <img src="https://picsum.photos/300/150" style="width:100%; height:100%; object-fit:cover; opacity: 0.8;">
+                <div class="tile-label">Photos</div>
+            </div>
+
+            <div class="tile tile-medium" onclick="openApp('phone')">
+                <div style="font-size: 30px;">📞</div>
+                <div class="tile-label">Phone</div>
+            </div>
+            <div class="tile tile-medium" onclick="openApp('messaging')" style="background: #25ae5f;">
+                <div style="font-size: 30px;">✉️</div>
+                <div class="tile-label">Messaging</div>
+            </div>
+            <div class="tile tile-medium" onclick="openApp('maps')" style="background: #9f0031;">
+                <div style="font-size: 30px;">📍</div>
+                <div class="tile-label">Maps</div>
+            </div>
+            <div class="tile tile-medium" onclick="openApp('settings')" style="background: #666;">
+                <div style="font-size: 30px;">⚙️</div>
+                <div class="tile-label">Settings</div>
+            </div>
+
+            <div class="tile tile-small" onclick="openApp('error')" style="background: var(--att-blue);">
+                <div style="font-size: 12px; font-weight: bold;">at&t</div>
+            </div>
+            <div class="tile tile-small" onclick="openApp('error')" style="background: var(--att-blue);">
+                <div style="font-size: 10px;">Navigator</div>
+            </div>
+            <div class="tile tile-small" onclick="openApp('error')" style="background: var(--att-blue);">
+                <div style="font-size: 10px;">Family</div>
+            </div>
+            <div class="tile tile-small" onclick="openApp('error')" style="background: var(--att-blue);">
+                <div style="font-size: 10px;">Radio</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="app-overlay" class="screen">
+        <div id="app-content">
+            </div>
+    </div>
+
+    <div id="nav-bar">
+        <div class="nav-btn" onclick="closeApp()">←</div>
+        <div class="nav-btn" onclick="closeApp()"></div>
+        <div class="nav-btn">🔍</div>
+    </div>
+</div>
+
+<script>
+    function unlock() { document.getElementById('lock-screen').classList.add('unlocked'); }
+
+    function openApp(appType) {
+        const overlay = document.getElementById('app-overlay');
+        const content = document.getElementById('app-content');
+        overlay.classList.add('active');
+
+        const apps = {
+            'messaging': `<h1 class="app-header">messaging</h1>
+                          <div class="msg-bubble">Taylor: Are you coming to the party?</div>
+                          <div class="msg-bubble">Me: Just leaving now!</div>`,
+            'phone': `<h1 class="app-header">phone</h1>
+                      <div style="font-size: 24px; color: var(--accent)">History</div>
+                      <p style="margin-top:20px; opacity:0.6">No recent calls.</p>`,
+            'maps': `<h1 class="app-header">maps</h1>
+                     <div style="width:100%; height:200px; background:#333; display:flex; align-items:center; justify-content:center;">
+                        [ Map View Loading... ]
+                     </div>
+                     <p style="margin-top:20px;">Canton, Ohio</p>`,
+            'settings': `<h1 class="app-header">settings</h1>
+                         <div class="setting-item"><span>Wi-Fi</span><span style="color:var(--accent)">Connected</span></div>
+                         <div class="setting-item"><span>Bluetooth</span><span>On</span></div>
+                         <div class="setting-item"><span>Flight Mode</span><span>Off</span></div>`,
+            'photos': `<h1 class="app-header">photos</h1>
+                       <div style="display:grid; grid-template-columns: 1fr 1fr; gap:5px;">
+                          <div style="height:80px; background:#222"></div><div style="height:80px; background:#222"></div>
+                          <div style="height:80px; background:#222"></div><div style="height:80px; background:#222"></div>
+                       </div>`,
+            'error': `<h1 class="app-header">at&t hub</h1>
+                      <div class="error-box">
+                        <strong>Application Error</strong><br><br>
+                        The application encountered an unexpected error and needs to close. 
+                        (Error Code: 0x80004005)
+                      </div>`
+        };
+
+        content.innerHTML = apps[appType] || '<h1>App Not Found</h1>';
+    }
+
+    function closeApp() {
+        document.getElementById('app-overlay').classList.remove('active');
+    }
+
+    function updateClock() {
+        const now = new Date();
+        document.getElementById('clock').innerText = now.getHours().toString().padStart(2, '0') + ":" + now.getMinutes().toString().padStart(2, '0');
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+</script>
+
+<style> @keyframes spin { to { transform: rotate(360deg); } } </style>
+
+</body>
+</html>
